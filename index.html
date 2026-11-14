@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rating Google Depo &amp; Store SKN</title>
+<meta name="description" content="Laporan bulanan rating Google Maps depo dan store PT Satelit Komunika Nusantara (Unistar).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: pita header navy penuh, lalu satu kolom laporan (ringkasan -> tindakan -> riwayat -> semua lokasi) */
+:root {
+  --bg: #F3F5F9; --panel: #FFFFFF; --fg: #1B2333; --muted: #5E6A80; --line: #E3E8F0;
+  --navy: #1C3A6B; --navy-fg: #FFFFFF;
+  --bad: #C62828; --warn: #B7860B; --ok: #2E7D32; --none: #8A8F98;
+  --bad-bg: #FDECEC; --warn-bg: #FFF6DB; --ok-bg: #E9F5EA; --none-bg: #EEF0F3;
+  --font-body: 'Inter', 'Segoe UI', Arial, sans-serif;
+  --font-head: 'Space Grotesk', 'Segoe UI', Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F141D; --panel: #171E2B; --fg: #E6EAF2; --muted: #9AA5B8; --line: #263043;
+    --navy: #15294C; --navy-fg: #FFFFFF;
+    --bad: #FF7A7A; --warn: #F2C14E; --ok: #6BCB77; --none: #9AA0AA;
+    --bad-bg: #3A1C1F; --warn-bg: #3A3118; --ok-bg: #1B3321; --none-bg: #252B35;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F141D; --panel: #171E2B; --fg: #E6EAF2; --muted: #9AA5B8; --line: #263043;
+  --navy: #15294C; --navy-fg: #FFFFFF;
+  --bad: #FF7A7A; --warn: #F2C14E; --ok: #6BCB77; --none: #9AA0AA;
+  --bad-bg: #3A1C1F; --warn-bg: #3A3118; --ok-bg: #1B3321; --none-bg: #252B35;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-body); }
+.wrap { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { background: var(--navy); color: var(--navy-fg); }
+header.top .wrap { padding-block: 28px 24px; }
+h1 { font-family: var(--font-head); font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+.sub { margin: 8px 0 0; opacity: .9; }
+main .wrap { padding-block: 24px 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+main .wrap > * { min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: 12px; padding: 14px 18px; }
+.tile .n { font-family: var(--font-head); font-size: 2.6rem; font-weight: 700; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+.tile .l { font-weight: 600; margin-top: 6px; }
+.tile .d { color: var(--muted); font-size: .85rem; }
+h2 { font-family: var(--font-head); font-size: 1.3rem; margin: 0 0 4px; }
+.note { color: var(--muted); font-size: .9rem; margin: 0 0 12px; max-width: 70ch; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.act { list-style: none; margin: 0; padding: 0; }
+.act li { display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.act li:last-child { border-bottom: 0; }
+.dot { width: 14px; height: 14px; border-radius: 50%; flex: none; background: var(--c); }
+.act .nm { flex: 1; min-width: 0; }
+.act .nm b { display: block; }
+.act .nm span { color: var(--muted); font-size: .9rem; }
+.act .rt { text-align: right; flex: none; }
+.act .rt .v { font-family: var(--font-head); font-size: 1.6rem; font-weight: 700; color: var(--c); line-height: 1; font-variant-numeric: tabular-nums; }
+.act .rt .s { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: .8rem; color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+.num { text-align: right; }
+.loc b { white-space: nowrap; }
+.loc span { display: block; color: var(--muted); font-size: .8rem; }
+.chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; color: var(--c); background: var(--cb); }
+.st-MERAH { --c: var(--bad); --cb: var(--bad-bg); }
+.st-RAWAN { --c: var(--warn); --cb: var(--warn-bg); }
+.st-AMAN { --c: var(--ok); --cb: var(--ok-bg); }
+.st-TANPA { --c: var(--none); --cb: var(--none-bg); }
+.up { color: var(--ok); } .down { color: var(--bad); } .mut { color: var(--muted); }
+a { color: inherit; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.filters button { font: inherit; font-size: .85rem; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--navy); color: var(--navy-fg); border-color: var(--navy); }
+.filters button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+details { color: var(--muted); }
+details summary { cursor: pointer; font-weight: 600; color: var(--fg); }
+details p { max-width: 70ch; }
+.err { background: var(--bad-bg); color: var(--bad); padding: 14px 18px; border-radius: 12px; }
+footer { color: var(--muted); font-size: .8rem; }
+@media (max-width: 560px) { .act li { flex-wrap: wrap; } .act .rt { text-align: left; width: 100%; padding-left: 28px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Rating Google Depo &amp; Store SKN</h1>
+  <p class="sub" id="sub">Memuat laporan…</p>
+</div></header>
+
+<main><div class="wrap">
+  <div id="error" class="err" hidden>Data laporan gagal dimuat. Coba muat ulang halaman ini.</div>
+
+  <section class="tiles" aria-label="Ringkasan status">
+    <div class="tile st-MERAH"><div class="n" id="n-MERAH">–</div><div class="l">Di bawah 4,5</div><div class="d">Harus segera dinaikkan</div></div>
+    <div class="tile st-RAWAN"><div class="n" id="n-RAWAN">–</div><div class="l">Rawan</div><div class="d">1 ulasan buruk bisa menjatuhkan</div></div>
+    <div class="tile st-AMAN"><div class="n" id="n-AMAN">–</div><div class="l">Aman</div><div class="d">4,5 ke atas dan stabil</div></div>
+    <div class="tile st-TANPA"><div class="n" id="n-TANPA">–</div><div class="l">Tanpa profil</div><div class="d">Belum ada di Google Maps</div></div>
+  </section>
+
+  <section id="tindakan">
+    <h2>Perlu tindakan</h2>
+    <p class="note">Lokasi yang ratingnya perlu ditingkatkan, diurutkan dari yang paling mendesak.</p>
+    <ul class="card act" id="act"></ul>
+  </section>
+
+  <section id="bulanan">
+    <h2>Riwayat bulanan</h2>
+    <p class="note">Rating pasti setiap lokasi pada tiap cek bulanan. Warna = status bulan itu. Kolom baru bertambah otomatis setiap bulan.</p>
+    <div class="card scroll"><table id="tbl-bulan"></table></div>
+  </section>
+
+  <section id="semua">
+    <h2>Semua lokasi</h2>
+    <p class="note">Rating pasti dihitung dari jumlah ulasan per bintang, karena angka yang tampil di Google dibulatkan. Bintang 1–3 = jumlah ulasan bintang 1, 2 dan 3.</p>
+    <div class="filters" role="group" aria-label="Saring jenis lokasi">
+      <button type="button" id="f-semua" data-f="" aria-pressed="true">Semua</button>
+      <button type="button" id="f-depo" data-f="DEPO" aria-pressed="false">Depo</button>
+      <button type="button" id="f-store" data-f="STORE" aria-pressed="false">Store</button>
+    </div>
+    <div class="card scroll"><table>
+      <thead><tr><th>Lokasi</th><th>Status</th><th class="num">Rating pasti</th><th class="num">Tampil di Google</th><th class="num">Ulasan</th><th class="num">Bintang 1–3</th><th class="num">Perubahan</th><th>Google Maps</th></tr></thead>
+      <tbody id="tb-semua"></tbody>
+    </table></div>
+  </section>
+
+  <details>
+    <summary>Arti status dan cara menaikkan rating</summary>
+    <p><b>Di bawah 4,5</b>: rata-rata pasti kurang dari 4,5; tertulis berapa ulasan bintang 5 baru yang dibutuhkan. <b>Rawan</b>: masih 4,5 ke atas, tapi satu ulasan bintang 1 cukup untuk menjatuhkannya di bawah 4,5, atau ada ulasan bintang 1–3 baru sejak cek lalu. <b>Tanpa profil</b>: lokasi belum punya profil Google Maps, jadi pelanggan tidak bisa memberi ulasan.</p>
+    <p>Cara menaikkan yang benar: minta pelanggan dan dealer yang puas memberi ulasan lewat link Google Maps lokasi itu, lalu balas semua ulasan buruk dengan sopan dan selesaikan masalahnya. Jangan pakai ulasan palsu atau ulasan dari karyawan, karena Google bisa menghapusnya atau menandai profilnya.</p>
+  </details>
+
+  <footer>PT Satelit Komunika Nusantara (Unistar) · Data dicek dari Google Maps setiap tanggal 1.</footer>
+</div></main>
+
+<script>
+(function () {
+  var BATAS = 4.5;
+  var URUT = { MERAH: 0, RAWAN: 1, TANPA: 2, AMAN: 3 };
+  var LABEL = { MERAH: 'Di bawah 4,5', RAWAN: 'Rawan', AMAN: 'Aman', TANPA: 'Tanpa profil' };
+  var BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function koma(x, d) { return (x === null || x === undefined) ? '–' : Number(x).toFixed(d).replace('.', ','); }
+  function tglPanjang(s) { var p = s.split('-').map(Number); return p[2] + ' ' + BULAN[p[1] - 1] + ' ' + p[0]; }
+  function tglPendek(s) { var p = s.split('-').map(Number); return p[2] + ' ' + BLN[p[1] - 1] + ' ' + p[0]; }
+  function nama(n) {
+    return String(n).replace(/^STORE - /, 'Store ').toLowerCase().replace(/\b\w/g, function (c) { return c.toUpperCase(); })
+      .replace(/\bPtc\b/, 'PTC').replace(/\bPs\b/, 'PS').replace(/\bMts\b/, 'MTS');
+  }
+  function hitung(r) {
+    if (!r) return null;
+    var b = [r.b5, r.b4, r.b3, r.b2, r.b1];
+    if (b.some(function (x) { return x === null || x === undefined || x === ''; })) return null;
+    b = b.map(Number);
+    var n = b[0] + b[1] + b[2] + b[3] + b[4];
+    if (!n) return null;
+    var s = 5 * b[0] + 4 * b[1] + 3 * b[2] + 2 * b[3] + b[4];
+    return { n: n, s: s, rata: s / n, buruk: b[2] + b[3] + b[4] };
+  }
+  function nilai(h, p) {
+    if (!h) return { status: 'TANPA', aksi: 'Belum ada profil Google Maps: buat profil Google Business untuk lokasi ini' };
+    var burukBaru = p ? Math.max(0, h.buruk - p.buruk) : 0;
+    if (h.rata < BATAS) {
+      var k = Math.ceil(Math.round(((BATAS * h.n - h.s) / (5 - BATAS)) * 1e6) / 1e6);
+      return { status: 'MERAH', aksi: 'Perlu ' + k + ' ulasan bintang 5 baru agar kembali ke 4,5' };
+    }
+    if ((h.s + 1) / (h.n + 1) < BATAS) return { status: 'RAWAN', aksi: 'Baru ' + h.n + ' ulasan: 1 ulasan bintang 1 saja membuatnya jatuh di bawah 4,5' };
+    if (burukBaru > 0) return { status: 'RAWAN', aksi: burukBaru + ' ulasan bintang 1–3 baru sejak cek lalu: balas dan selesaikan' };
+    return { status: 'AMAN', aksi: '' };
+  }
+
+  function olah(rows) {
+    var tanggal = Array.from(new Set(rows.map(function (r) { return r.tanggal; }))).sort();
+    var perTgl = {};
+    tanggal.forEach(function (t, i) {
+      var lalu = {};
+      if (i > 0) rows.filter(function (r) { return r.tanggal === tanggal[i - 1]; }).forEach(function (r) { lalu[r.lokasi] = hitung(r); });
+      perTgl[t] = rows.filter(function (r) { return r.tanggal === t; }).map(function (r) {
+        var h = hitung(r), p = lalu[r.lokasi] || null, v = nilai(h, p);
+        return { lokasi: r.lokasi, jenis: r.jenis, link: r.link || '', status: v.status, aksi: v.aksi,
+          rating: h ? h.rata : null, ulasan: h ? h.n : null, buruk: h ? h.buruk : null,
+          selisih: (h && p) ? h.rata - p.rata : null };
+      });
+    });
+    return { tanggal: tanggal, perTgl: perTgl };
+  }
+
+  function urutkan(a, b) { return URUT[a.status] - URUT[b.status] || (a.rating === null ? 9 : a.rating) - (b.rating === null ? 9 : b.rating); }
+
+  function tampil(rows) {
+    var d = olah(rows);
+    var akhir = d.tanggal[d.tanggal.length - 1];
+    var lalu = d.tanggal.length > 1 ? d.tanggal[d.tanggal.length - 2] : null;
+    var kini = d.perTgl[akhir].slice().sort(urutkan);
+
+    document.getElementById('sub').textContent = 'Cek terakhir ' + tglPanjang(akhir) +
+      (lalu ? ', dibanding ' + tglPanjang(lalu) : ' (cek pertama)') + ' · ' + kini.length + ' lokasi · batas aman 4,5';
+    ['MERAH', 'RAWAN', 'AMAN', 'TANPA'].forEach(function (s) {
+      document.getElementById('n-' + s).textContent = kini.filter(function (r) { return r.status === s; }).length;
+    });
+
+    var act = document.getElementById('act');
+    var perlu = kini.filter(function (r) { return r.status !== 'AMAN'; });
+    if (!perlu.length) act.appendChild(el('li', 'mut', 'Semua lokasi aman pada cek terakhir.'));
+    perlu.forEach(function (r) {
+      var li = el('li', 'st-' + r.status);
+      li.appendChild(el('span', 'dot'));
+      var nm = el('div', 'nm'); nm.appendChild(el('b', '', nama(r.lokasi))); nm.appendChild(el('span', '', r.aksi)); li.appendChild(nm);
+      var rt = el('div', 'rt');
+      rt.appendChild(el('div', 'v', r.rating === null ? '–' : koma(r.rating, 2)));
+      rt.appendChild(el('div', 's', r.rating === null ? 'tanpa profil' : 'Google tampil ' + koma(Math.round(r.rating * 10 + 1e-9) / 10, 1) + ' · ' + r.ulasan + ' ulasan'));
+      li.appendChild(rt);
+      act.appendChild(li);
+    });
+
+    var tb = document.getElementById('tbl-bulan');
+    var thead = el('thead'), hr = el('tr');
+    hr.appendChild(el('th', '', 'Lokasi'));
+    d.tanggal.forEach(function (t) { hr.appendChild(el('th', 'num', tglPendek(t))); });
+    thead.appendChild(hr); tb.appendChild(thead);
+    var body = el('tbody');
+    var idx = {};
+    d.tanggal.forEach(function (t) { d.perTgl[t].forEach(function (r) { idx[r.lokasi + '|' + t] = r; }); });
+    kini.forEach(function (L) {
+      var tr = el('tr');
+      var td = el('td', 'loc'); td.appendChild(el('b', '', nama(L.lokasi))); td.appendChild(el('span', '', L.jenis === 'STORE' ? 'Store' : 'Depo')); tr.appendChild(td);
+      d.tanggal.forEach(function (t) {
+        var r = idx[L.lokasi + '|' + t], c = el('td', 'num');
+        if (!r) c.appendChild(el('span', 'mut', '–'));
+        else c.appendChild(el('span', 'chip st-' + r.status, r.rating === null ? 'tanpa profil' : koma(r.rating, 2)));
+        tr.appendChild(c);
+      });
+      body.appendChild(tr);
+    });
+    tb.appendChild(body);
+
+    var tbs = document.getElementById('tb-semua');
+    function isiSemua(f) {
+      tbs.replaceChildren();
+      kini.filter(function (r) { return !f || r.jenis === f; }).forEach(function (r) {
+        var tr = el('tr');
+        var td = el('td', 'loc'); td.appendChild(el('b', '', nama(r.lokasi))); td.appendChild(el('span', '', r.jenis === 'STORE' ? 'Store' : 'Depo')); tr.appendChild(td);
+        var st = el('td'); st.appendChild(el('span', 'chip st-' + r.status, LABEL[r.status])); tr.appendChild(st);
+        tr.appendChild(el('td', 'num', koma(r.rating, 2)));
+        tr.appendChild(el('td', 'num', r.rating === null ? '–' : koma(Math.round(r.rating * 10 + 1e-9) / 10, 1)));
+        tr.appendChild(el('td', 'num', r.ulasan === null ? '–' : String(r.ulasan)));
+        tr.appendChild(el('td', 'num', r.buruk === null ? '–' : String(r.buruk)));
+        var ch = el('td', 'num');
+        if (r.selisih === null) { ch.textContent = '–'; ch.className = 'num mut'; }
+        else if (Math.abs(r.selisih) < 0.005) ch.textContent = '0';
+        else { ch.textContent = (r.selisih > 0 ? '▲ ' : '▼ ') + koma(Math.abs(r.selisih), 2); ch.className = 'num ' + (r.selisih > 0 ? 'up' : 'down'); }
+        tr.appendChild(ch);
+        var lk = el('td');
+        if (r.link) { var a = el('a', '', 'Buka'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; lk.appendChild(a); }
+        else { lk.textContent = '–'; lk.className = 'mut'; }
+        tr.appendChild(lk);
+        tbs.appendChild(tr);
+      });
+    }
+    isiSemua('');
+    document.querySelectorAll('.filters button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.filters button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        isiSemua(b.getAttribute('data-f'));
+      });
+    });
+  }
+
+  fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(tampil)
+    .catch(function () {
+      document.getElementById('error').hidden = false;
+      document.getElementById('sub').textContent = 'Laporan belum bisa dimuat.';
+    });
+})();
+</script>
+</body>
+</html>
